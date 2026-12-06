@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#171614" />
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#b08d57" stroke-opacity="0.55" stroke-width="1.5" />
+  <text
+    x="28"
+    y="42"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="29"
+    font-weight="400"
+    letter-spacing="-1.5"
+    fill="#f3f0ea"
+  >AS</text>
+  <text
+    x="49"
+    y="42"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="27"
+    font-style="italic"
+    fill="#b08d57"
+  >/</text>
+</svg>
