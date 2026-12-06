@@ -3,6 +3,7 @@
   "buildCommand": "pnpm build:static && pnpm build:api",
   "outputDirectory": "dist/public",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
