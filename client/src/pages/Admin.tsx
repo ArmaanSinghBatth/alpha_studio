@@ -295,7 +295,10 @@ export default function Admin() {
     setCustomSize("");
   };
 
-  const syncProductToBackend = async (product: Product, isUpdate: boolean) => {
+  const syncProductToBackend = async (
+    product: Product,
+    isUpdate: boolean
+  ): Promise<{ ok: boolean; error?: string }> => {
     try {
       const res = await adminFetch(
         isUpdate
@@ -307,9 +310,39 @@ export default function Admin() {
           body: JSON.stringify(product),
         }
       );
-      return res.ok;
+      if (res.ok) return { ok: true };
+      const data = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        error:
+          typeof data?.error === "string"
+            ? data.error
+            : `HTTP ${res.status}`,
+      };
     } catch {
-      return false;
+      return { ok: false, error: "Network error" };
+    }
+  };
+
+  const syncAllLocalToSupabase = async () => {
+    const localItems = getProducts();
+    if (localItems.length === 0) return show("No local articles to sync.");
+    let syncedCount = 0;
+    let lastError = "";
+    for (const item of localItems) {
+      const result = await syncProductToBackend(item, false);
+      if (result.ok) {
+        syncedCount += 1;
+      } else if (result.error) {
+        lastError = result.error;
+      }
+    }
+    if (syncedCount > 0) {
+      const fresh = await fetchCatalogProducts();
+      setProducts(fresh);
+      show(`Synced ${syncedCount} article(s) to Supabase.`);
+    } else {
+      show(`Sync failed: ${lastError || "Check Supabase schema & keys."}`);
     }
   };
 
@@ -403,8 +436,8 @@ export default function Admin() {
     const synced = await syncProductToBackend(product, wasEditing);
     show(
       wasEditing
-        ? `Updated “${product.name}”${synced ? "" : " (saved locally)"}.`
-        : `Published “${product.name}”${synced ? "" : " (saved locally)"}.`
+        ? `Updated “${product.name}”${synced.ok ? " in Supabase." : ` (saved locally only: ${synced.error})`}`
+        : `Published “${product.name}”${synced.ok ? " to Supabase." : ` (saved locally only: ${synced.error})`}`
     );
   };
 
@@ -827,15 +860,24 @@ export default function Admin() {
                 <p className="eyebrow">Storefront control</p>
                 <h2>Manage live articles ({visibleProducts.length})</h2>
               </div>
-              <select
-                value={inventoryFilter}
-                onChange={e => setInventoryFilter(e.target.value)}
-              >
-                <option>All</option>
-                {departments.map(department => (
-                  <option key={department.slug}>{department.label}</option>
-                ))}
-              </select>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="refresh-orders"
+                  onClick={syncAllLocalToSupabase}
+                >
+                  <RefreshCw size={13} /> Sync local to Supabase
+                </button>
+                <select
+                  value={inventoryFilter}
+                  onChange={e => setInventoryFilter(e.target.value)}
+                >
+                  <option>All</option>
+                  {departments.map(department => (
+                    <option key={department.slug}>{department.label}</option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="admin-inventory">
               {visibleProducts.map(product => {
