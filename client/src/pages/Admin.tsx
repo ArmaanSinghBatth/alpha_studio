@@ -235,9 +235,17 @@ export default function Admin() {
         headers: { Authorization: `Bearer ${data.session.access_token}` },
         credentials: "include",
       });
-      const meData = await meRes.json();
+      if (!meRes.ok) {
+        setLoginError(`Admin API error (${meRes.status}). Check Vercel server logs & env vars.`);
+        return;
+      }
+      const meData = await meRes.json().catch(() => null);
+      if (!meData) {
+        setLoginError("Admin API returned an invalid response. Check Vercel /api routing.");
+        return;
+      }
 
-      if (!meRes.ok || !meData.authenticated) {
+      if (!meData.authenticated) {
         await supabase.auth.signOut();
         setLoginError("This Supabase user does not have admin access.");
         return;
@@ -245,8 +253,12 @@ export default function Admin() {
 
       setAdminId(meData.id || email);
       setPassword("");
-    } catch {
-      setLoginError("Could not reach Supabase Auth. Please try again.");
+    } catch (err) {
+      setLoginError(
+        err instanceof Error && err.message
+          ? `Auth error: ${err.message}`
+          : "Could not reach Supabase Auth. Please try again."
+      );
     } finally {
       setLoggingIn(false);
     }

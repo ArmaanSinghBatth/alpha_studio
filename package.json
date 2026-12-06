@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "dev:static": "vite --host 0.0.0.0 --port ${PORT:-3000} --strictPort",
-    "build:static": "vite build"
+    "build:static": "vite build",
+    "build:api": "esbuild server/_core/vercel.ts --platform=node --packages=external --bundle --format=esm --outfile=api/[...path].mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
